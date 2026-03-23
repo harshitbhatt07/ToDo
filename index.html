@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ToDoList</title>
+
+    <style>
+      body {
+        background-color: rgb(0, 0, 0);
+        text-align: center;
+      }
+      #inputvalue{
+        border: 2px solid green;
+        border-radius: 10px;
+        padding: 0.5rem;
+    }
+    #additem{
+      background-color: rgb(146, 199, 0);
+      padding: 0.5rem;
+      border-radius: 10px;
+      color: white;
+
+    }
+      h1 {
+        color: white;
+      }
+
+      .main-todo-div {
+        margin: 10px auto;
+        text-align: start;
+        align-items: center;
+        width: 15rem;
+        display: grid;
+        grid-template-columns: 2fr 0.5fr;
+        background-color: rgb(73, 224, 224);
+        padding: 8px;
+        border-radius: 5px;
+      }
+      .deletbtn {
+        background: crimson;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+
+  <body>
+    <form>
+      <h1>To Do List</h1>
+      <input type="text" id="inputvalue" placeholder="enter item here " />
+      <button id="additem"><b>Add ToDo</b></button>
+
+      <section class="todo-list-ele"></section>
+    </form>
+
+    <script>
+      const maintodoele = document.querySelector(".todo-list-ele");
+      const inputvalue = document.querySelector("#inputvalue");
+      const btn = document.querySelector("#additem");
+      const getTodos = () => {
+        return JSON.parse(localStorage.getItem("yourtodolist")) || [];
+      };
+      let localtodolist = getTodos();
+      const saveTodos = () => {
+        localStorage.setItem("yourtodolist", JSON.stringify(localtodolist));
+      };
+      const createTodoElement = (text) => {
+        const div = document.createElement("div");
+        div.classList.add("main-todo-div");
+        div.innerHTML = `
+      <li>${text}</li>
+      <button class="deletbtn">Delete</button> `;
+        div.querySelector(".deletbtn").addEventListener("click", () => {
+          localtodolist = localtodolist.filter((t) => t !== text);
+          saveTodos();
+          div.remove();
+        });
+        maintodoele.append(div);
+      };
+      const addtodolist = (e) => {
+        e.preventDefault();
+        const value = inputvalue.value.trim();
+        if (value === "") return;
+        if (!localtodolist.includes(value)) {
+          localtodolist.push(value);
+          saveTodos();
+          createTodoElement(value);
+        }
+        inputvalue.value = "";
+      };
+      btn.addEventListener("click", addtodolist);
+      localtodolist.forEach((todo) => {
+        createTodoElement(todo);
+      });
+    </script>
+  </body>
+</html>
